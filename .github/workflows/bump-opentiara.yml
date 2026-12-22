@@ -1,0 +1,128 @@
+name: Sync OpenTiara Homebrew Formulas
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.4.1); defaults to latest GitHub Release"
+        required: false
+      force:
+        description: "Re-render formulas even if version already matches"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-formulas:
+    name: Sync Formula/opentiara.rb & Formula/tiara-rs.rb
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout homebrew-tap
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Resolve latest OpenTiara release & update formulas
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-}"
+          if [ -z "$TAG" ]; then
+            TAG="$(curl --fail --location --silent --show-error \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/openkeep/opentiara/releases/latest" \
+              | node -e 'const d = JSON.parse(require("node:fs").readFileSync(0, "utf8")); console.log(d.tag_name || "");')"
+          fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Invalid or missing release tag: '$TAG'"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "Target OpenTiara release: ${TAG} (version ${VERSION})"
+
+          TARBALL="opentiara-${TAG}.tar.gz"
+          curl --fail --location --silent --show-error \
+            -o "$TARBALL" "https://github.com/openkeep/opentiara/archive/refs/tags/${TAG}.tar.gz"
+          SHA="$(sha256sum "$TARBALL" | awk '{print $1}')"
+          rm -f "$TARBALL"
+          echo "Verified tarball SHA-256: ${SHA}"
+
+          VERSION="$VERSION" SHA="$SHA" node - <<'JS'
+          const fs = require("node:fs");
+          const ver = process.env.VERSION;
+          const sha = process.env.SHA;
+
+          const opentiaraRb = `class Opentiara < Formula
+            desc "Open-source Human Sidecar (MCP) for AI agents — Blind OTP, Live Takeover & PAUSED_FOR_HUMAN"
+            homepage "https://github.com/openkeep/opentiara"
+            url "https://github.com/openkeep/opentiara/archive/refs/tags/v${ver}.tar.gz"
+            sha256 "${sha}"
+            version "${ver}"
+            license "Apache-2.0"
+            head "https://github.com/openkeep/opentiara.git", branch: "main"
+
+            depends_on "node"
+
+            def install
+              libexec.install Dir["*"]
+              bin.install_symlink libexec/"src/cli.mjs" => "opentiara"
+            end
+
+            test do
+              output = shell_output("#{bin}/opentiara --help")
+              assert_match "OpenTiara", output
+            end
+          end
+          `.replace(/^          /gm, "");
+
+          const tiaraRsRb = `class TiaraRs < Formula
+            desc "Pure-Rust OpenTiara Human Sidecar daemon with zeroize vault and <100 LOC HITL guard"
+            homepage "https://github.com/openkeep/opentiara"
+            url "https://github.com/openkeep/opentiara/archive/refs/tags/v${ver}.tar.gz"
+            sha256 "${sha}"
+            version "${ver}"
+            license "Apache-2.0"
+            head "https://github.com/openkeep/opentiara.git", branch: "main"
+
+            depends_on "rust" => :build
+
+            def install
+              system "cargo", "install", *std_cargo_args(path: "tiara-rs")
+            end
+
+            test do
+              output = shell_output("#{bin}/tiara-rs guard-check --action navigate")
+              assert_match "PAUSED_FOR_HUMAN", output
+            end
+          end
+          `.replace(/^          /gm, "");
+
+          fs.mkdirSync("Formula", { recursive: true });
+          fs.writeFileSync("Formula/opentiara.rb", opentiaraRb, "utf8");
+          fs.writeFileSync("Formula/tiara-rs.rb", tiaraRsRb, "utf8");
+          JS
+
+          ruby -c Formula/opentiara.rb
+          ruby -c Formula/tiara-rs.rb
+
+          if git diff --quiet Formula/; then
+            echo "Homebrew formulas already up to date for ${TAG} (${SHA})."
+            exit 0
+          fi
+
+          git config user.name "opentiara-release-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add Formula/opentiara.rb Formula/tiara-rs.rb
+          git commit -m "chore(formula): sync opentiara & tiara-rs to ${TAG}"
+          git push origin main
