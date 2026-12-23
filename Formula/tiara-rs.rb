@@ -1,9 +1,9 @@
 class TiaraRs < Formula
   desc "Pure-Rust OpenTiara Human Sidecar daemon with zeroize vault and <100 LOC HITL guard"
   homepage "https://github.com/openkeep/opentiara"
-  url "https://github.com/openkeep/opentiara/archive/refs/tags/v0.7.2.tar.gz"
-  sha256 "f001ce01e8b8047cc740aa40224c0470fae7ef3881c7eb9eed0a6dc2020a8767"
-  version "0.7.2"
+  url "https://github.com/openkeep/opentiara/archive/refs/tags/v0.8.0.tar.gz"
+  sha256 "0580df52c2678ac2ea93c7c5f2229d80dd23a24d61e4bf3d175cfa1aba85c564"
+  version "0.8.0"
   license "Apache-2.0"
   head "https://github.com/openkeep/opentiara.git", branch: "main"
 
