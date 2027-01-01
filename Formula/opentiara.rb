@@ -1,17 +1,18 @@
 class Opentiara < Formula
   desc "Open-source Human Sidecar (MCP) for AI agents — Blind OTP, Live Takeover & PAUSED_FOR_HUMAN"
-  homepage "https://github.com/openkeep/opentiara"
-  url "https://github.com/openkeep/opentiara/archive/refs/tags/v1.0.3.tar.gz"
-  sha256 "28f79058b6d72e864e17dd3d434d72f92feb776214a39db9c964efca89cf31a0"
-  version "1.0.3"
+  homepage "https://github.com/OpenAgenticFlow/tiara"
+  url "https://github.com/OpenAgenticFlow/tiara/archive/refs/tags/v1.0.4.tar.gz"
+  sha256 "02962688555e36ef58f53306c84f0f111d36938c53577df90d93769177b8cfb7"
+  version "1.0.4"
   license "Apache-2.0"
-  head "https://github.com/openkeep/opentiara.git", branch: "main"
+  head "https://github.com/OpenAgenticFlow/tiara.git", branch: "main"
 
   depends_on "node"
 
   def install
     libexec.install Dir["*"]
     bin.install_symlink libexec/"src/cli.mjs" => "opentiara"
+    bin.install_symlink libexec/"src/cli.mjs" => "tiara"
   end
 
   test do
