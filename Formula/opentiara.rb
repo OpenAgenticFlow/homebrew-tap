@@ -1,9 +1,9 @@
 class Opentiara < Formula
   desc "Open-source Human Sidecar (MCP) for AI agents — Blind OTP, Live Takeover & PAUSED_FOR_HUMAN"
   homepage "https://github.com/OpenAgenticFlow/tiara"
-  url "https://github.com/OpenAgenticFlow/tiara/archive/refs/tags/v1.0.4.tar.gz"
-  sha256 "02962688555e36ef58f53306c84f0f111d36938c53577df90d93769177b8cfb7"
-  version "1.0.4"
+  url "https://github.com/OpenAgenticFlow/tiara/archive/refs/tags/v1.0.5.tar.gz"
+  sha256 "c5b9340038b3283b5cc24c03ef68e48860adf1b3cb5c7216aee34940872aeb0a"
+  version "1.0.5"
   license "Apache-2.0"
   head "https://github.com/OpenAgenticFlow/tiara.git", branch: "main"
 
