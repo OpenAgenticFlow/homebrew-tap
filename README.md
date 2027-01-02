@@ -1,22 +1,22 @@
-# OpenKeep Homebrew Tap (`openkeep/homebrew-tap`)
+# OpenAgenticFlow Homebrew Tap (`OpenAgenticFlow/homebrew-tap`)
 
-Official Homebrew formulas for **OpenTiara** — the Open-Source Human Sidecar (MCP / HHP v1.0) for AI Agents.
+Official Homebrew formulas for **OpenVeto** (formerly OpenTiara) — clear approvals for AI agents with state-drift veto (`409`), Ed25519 DSSE receipts, and fast local tripwire hooks.
 
 ## Install
 
 ```bash
-brew tap openkeep/tap
-brew install opentiara
+brew tap OpenAgenticFlow/tap
+brew install openveto
 
-# Or install the pure-Rust daemon (tiara-rs):
-brew install tiara-rs
+# Or install the pure-Rust binary/daemon (veto-rs):
+brew install veto-rs
 ```
 
 ## Verify
 
 ```bash
-opentiara doctor
-tiara-rs --version
+openveto --version
+openveto doctor
 ```
 
-Source & Releases: https://github.com/openkeep/opentiara
+Source & Releases: https://github.com/OpenAgenticFlow/openveto
